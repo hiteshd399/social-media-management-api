@@ -1,0 +1,6 @@
+node_modules
+src/generated
+src/docs/swagger_output.json
+playwright-report
+test-results
+package-lock.json

@@ -1,0 +1,3785 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Bedrock Node RBAC API",
+    "version": "1.0.0",
+    "description": "Express, Prisma, PostgreSQL, revocable JWT sessions, relational RBAC, file uploads, and an administration BFF."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8888",
+      "description": "Local API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System"
+    },
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Admin users"
+    },
+    {
+      "name": "Admin roles"
+    },
+    {
+      "name": "Admin permissions"
+    },
+    {
+      "name": "Admin audit"
+    },
+    {
+      "name": "Uploads"
+    },
+    {
+      "name": "Admin BFF"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Check whether the process is alive",
+        "tags": [
+          "System"
+        ],
+        "parameters": []
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Check whether PostgreSQL is reachable",
+        "tags": [
+          "System"
+        ],
+        "parameters": []
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Register a user with the default role",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Create an API session",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Rotate an API refresh token",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Revoke the current API session",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/auth/logout-all": {
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Revoke every session for the current user",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Read the current user and effective access",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Update the current user profile",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/auth/change-password": {
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Change the current user password",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sessions": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "List active sessions for the current user",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/auth/sessions/{sessionId}": {
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Revoke one owned session",
+        "tags": [
+          "Authentication"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/dashboard": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Read administration totals and recent activity",
+        "tags": [
+          "System"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "List users",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Create a user",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Read a user",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Update a user profile",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/users/{id}/status": {
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Suspend, restore, or archive a user",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/users/{id}/roles": {
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Replace the roles assigned to a user",
+        "tags": [
+          "Admin roles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/users/{id}/reset-password": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Set a temporary user password",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/users/{id}/sessions": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "List every session for a user",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Revoke every active session for a user",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/users/{userId}/sessions/{sessionId}": {
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Revoke one user session",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/roles": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "List roles and their permissions",
+        "tags": [
+          "Admin roles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Create a role",
+        "tags": [
+          "Admin roles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/roles/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Read a role",
+        "tags": [
+          "Admin roles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Update a role",
+        "tags": [
+          "Admin roles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Delete a custom role",
+        "tags": [
+          "Admin roles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/roles/{id}/permissions": {
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Replace permissions granted by a role",
+        "tags": [
+          "Admin permissions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/permissions": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "List permissions",
+        "tags": [
+          "Admin permissions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Create a permission",
+        "tags": [
+          "Admin permissions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/permissions/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Read a permission",
+        "tags": [
+          "Admin permissions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Update a permission",
+        "tags": [
+          "Admin permissions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Delete a custom permission",
+        "tags": [
+          "Admin permissions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/admin/audit-logs": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "List security and administration events",
+        "tags": [
+          "Admin audit"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/uploads/single": {
+      "post": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Upload one file",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/uploads/multiple": {
+      "post": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Upload up to five files",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "files"
+                ],
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bff/auth/login": {
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Create an admin browser session",
+        "tags": [
+          "Admin BFF"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bff/auth/refresh": {
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Rotate admin browser cookies",
+        "tags": [
+          "Admin BFF"
+        ]
+      }
+    },
+    "/bff/auth/session": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Read the current admin browser session",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/auth/logout": {
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Revoke the admin browser session",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/auth/change-password": {
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Change an admin browser password",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bff/auth/sessions": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "List owned admin browser sessions",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/auth/sessions/{sessionId}": {
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "Revoke an owned admin browser session",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/dashboard": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/dashboard",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/users": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/users",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "POST /bff/users",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/users/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/users/{id}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "PATCH /bff/users/{id}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/users/{id}/status": {
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "PATCH /bff/users/{id}/status",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/users/{id}/roles": {
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "PUT /bff/users/{id}/roles",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/users/{id}/reset-password": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "POST /bff/users/{id}/reset-password",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/users/{id}/sessions": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/users/{id}/sessions",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "DELETE /bff/users/{id}/sessions",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/users/{userId}/sessions/{sessionId}": {
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "DELETE /bff/users/{userId}/sessions/{sessionId}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/roles": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/roles",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "POST /bff/roles",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/roles/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/roles/{id}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "PATCH /bff/roles/{id}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "DELETE /bff/roles/{id}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/roles/{id}/permissions": {
+      "put": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "PUT /bff/roles/{id}/permissions",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/permissions": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/permissions",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "post": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "201": {
+            "description": "Resource created"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "POST /bff/permissions",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/permissions/{id}": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/permissions/{id}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "patch": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "PATCH /bff/permissions/{id}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      },
+      "delete": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "DELETE /bff/permissions/{id}",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/bff/audit-logs": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /bff/audit-logs",
+        "tags": [
+          "Admin BFF"
+        ],
+        "security": [
+          {
+            "adminCookie": [],
+            "csrfHeader": []
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or session invalid"
+          },
+          "403": {
+            "description": "Permission, account, password, or CSRF check failed"
+          },
+          "409": {
+            "description": "Resource conflict or protected RBAC invariant"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "summary": "GET /api/users",
+        "tags": [
+          "Admin users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "adminCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "bedrock_admin_access"
+      },
+      "csrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-csrf-token"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "code": {
+            "type": "string",
+            "example": "VALIDATION_FAILED"
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "RegisterInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password",
+          "confirmPassword"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Aarav Sharma"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "aarav@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "example": "Passw0rd!"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "format": "password",
+            "example": "Passw0rd!"
+          }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "admin@bedrock.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "RefreshInput": {
+        "type": "object",
+        "required": [
+          "refreshToken"
+        ],
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        }
+      },
+      "ChangePasswordInput": {
+        "type": "object",
+        "required": [
+          "currentPassword",
+          "newPassword",
+          "confirmPassword"
+        ],
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "format": "password"
+          },
+          "newPassword": {
+            "type": "string",
+            "format": "password"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "UserInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          },
+          "roleIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED"
+            ]
+          },
+          "mustChangePassword": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "RoleInput": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "editor"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "permissionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PermissionInput": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "course:update"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AccessUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED",
+              "ARCHIVED"
+            ]
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

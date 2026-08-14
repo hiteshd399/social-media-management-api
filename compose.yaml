@@ -1,0 +1,53 @@
+name: bedrock_node_rbac_boilerplate
+
+services:
+  database:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5556}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 8888
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}?schema=public
+      JWT_SECRET: ${JWT_SECRET}
+      ACCESS_TOKEN_EXPIRES_IN: ${ACCESS_TOKEN_EXPIRES_IN:-15m}
+      REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-30}
+      MAX_ACTIVE_SESSIONS: ${MAX_ACTIVE_SESSIONS:-10}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+      ALLOW_PUBLIC_REGISTRATION: ${ALLOW_PUBLIC_REGISTRATION:-true}
+      ENABLE_API_DOCS: ${ENABLE_API_DOCS:-true}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8888}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      ADMIN_NAME: ${ADMIN_NAME}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    ports:
+      - "${API_PORT:-8888}:8888"
+    volumes:
+      - uploads_data:/app/src/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+    command: sh -c "npm run db:deploy && npm run db:seed && npm start"
+
+volumes:
+  postgres_data:
+  uploads_data:

@@ -1,0 +1,8 @@
+node_modules/
+.env
+npm-debug.log*
+
+src/generated/prisma/
+
+src/uploads/*
+!src/uploads/.gitkeep

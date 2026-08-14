@@ -1,0 +1,178 @@
+import { Router } from "express";
+import { permissions } from "../constants/access.js";
+import * as controller from "../controllers/admin_controller.js";
+import { requirePermission } from "../middlewares/authorization_middleware.js";
+import {
+  validate_body,
+  validate_params,
+  validate_query,
+} from "../middlewares/validate_middleware.js";
+import {
+  assign_permissions_schema,
+  assign_roles_schema,
+  audit_list_query_schema,
+  create_permission_schema,
+  create_role_schema,
+  create_user_schema,
+  id_param_schema,
+  permission_list_query_schema,
+  reset_password_schema,
+  role_list_query_schema,
+  update_permission_schema,
+  update_role_schema,
+  update_status_schema,
+  update_user_schema,
+  user_list_query_schema,
+  user_session_param_schema,
+} from "../validators/admin_validator.js";
+
+export const admin_router = Router();
+
+admin_router.get(
+  "/dashboard",
+  requirePermission(permissions.dashboard_read),
+  controller.dashboard,
+);
+
+admin_router.get(
+  "/users",
+  requirePermission(permissions.user_read),
+  validate_query(user_list_query_schema),
+  controller.users_index,
+);
+admin_router.post(
+  "/users",
+  requirePermission(permissions.user_create),
+  validate_body(create_user_schema),
+  controller.users_create,
+);
+admin_router.get(
+  "/users/:id",
+  requirePermission(permissions.user_read),
+  validate_params(id_param_schema),
+  controller.users_show,
+);
+admin_router.patch(
+  "/users/:id",
+  requirePermission(permissions.user_update),
+  validate_params(id_param_schema),
+  validate_body(update_user_schema),
+  controller.users_update,
+);
+admin_router.patch(
+  "/users/:id/status",
+  requirePermission(permissions.user_status_update),
+  validate_params(id_param_schema),
+  validate_body(update_status_schema),
+  controller.users_update_status,
+);
+admin_router.put(
+  "/users/:id/roles",
+  requirePermission(permissions.user_roles_update),
+  validate_params(id_param_schema),
+  validate_body(assign_roles_schema),
+  controller.users_update_roles,
+);
+admin_router.post(
+  "/users/:id/reset-password",
+  requirePermission(permissions.user_password_reset),
+  validate_params(id_param_schema),
+  validate_body(reset_password_schema),
+  controller.users_reset_password,
+);
+admin_router.get(
+  "/users/:id/sessions",
+  requirePermission(permissions.user_sessions_revoke),
+  validate_params(id_param_schema),
+  controller.users_sessions,
+);
+admin_router.delete(
+  "/users/:id/sessions",
+  requirePermission(permissions.user_sessions_revoke),
+  validate_params(id_param_schema),
+  controller.users_revoke_sessions,
+);
+admin_router.delete(
+  "/users/:userId/sessions/:sessionId",
+  requirePermission(permissions.user_sessions_revoke),
+  validate_params(user_session_param_schema),
+  controller.users_revoke_session,
+);
+
+admin_router.get(
+  "/roles",
+  requirePermission(permissions.role_read),
+  validate_query(role_list_query_schema),
+  controller.roles_index,
+);
+admin_router.post(
+  "/roles",
+  requirePermission(permissions.role_create),
+  validate_body(create_role_schema),
+  controller.roles_create,
+);
+admin_router.get(
+  "/roles/:id",
+  requirePermission(permissions.role_read),
+  validate_params(id_param_schema),
+  controller.roles_show,
+);
+admin_router.patch(
+  "/roles/:id",
+  requirePermission(permissions.role_update),
+  validate_params(id_param_schema),
+  validate_body(update_role_schema),
+  controller.roles_update,
+);
+admin_router.put(
+  "/roles/:id/permissions",
+  requirePermission(permissions.role_permissions_update),
+  validate_params(id_param_schema),
+  validate_body(assign_permissions_schema),
+  controller.roles_update_permissions,
+);
+admin_router.delete(
+  "/roles/:id",
+  requirePermission(permissions.role_delete),
+  validate_params(id_param_schema),
+  controller.roles_destroy,
+);
+
+admin_router.get(
+  "/permissions",
+  requirePermission(permissions.permission_read),
+  validate_query(permission_list_query_schema),
+  controller.permissions_index,
+);
+admin_router.post(
+  "/permissions",
+  requirePermission(permissions.permission_create),
+  validate_body(create_permission_schema),
+  controller.permissions_create,
+);
+admin_router.get(
+  "/permissions/:id",
+  requirePermission(permissions.permission_read),
+  validate_params(id_param_schema),
+  controller.permissions_show,
+);
+admin_router.patch(
+  "/permissions/:id",
+  requirePermission(permissions.permission_update),
+  validate_params(id_param_schema),
+  validate_body(update_permission_schema),
+  controller.permissions_update,
+);
+admin_router.delete(
+  "/permissions/:id",
+  requirePermission(permissions.permission_delete),
+  validate_params(id_param_schema),
+  controller.permissions_destroy,
+);
+
+admin_router.get(
+  "/audit-logs",
+  requirePermission(permissions.audit_read),
+  validate_query(audit_list_query_schema),
+  controller.audit_index,
+);
