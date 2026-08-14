@@ -19,6 +19,16 @@ export const permissions = {
   permission_create: "permission:create",
   permission_update: "permission:update",
   permission_delete: "permission:delete",
+  account_read: "account:read",
+  account_create: "account:create",
+  account_update: "account:update",
+  account_delete: "account:delete",
+  post_read: "post:read",
+  post_create: "post:create",
+  post_update: "post:update",
+  post_delete: "post:delete",
+  metric_read: "metric:read",
+  metric_create: "metric:create",
 };
 
 export const system_permission_definitions = [
@@ -42,9 +52,20 @@ export const system_permission_definitions = [
   [permissions.permission_create, "Create permissions"],
   [permissions.permission_update, "Update permissions"],
   [permissions.permission_delete, "Delete permissions"],
+  [permissions.account_read, "Read social accounts"],
+  [permissions.account_create, "Create social accounts"],
+  [permissions.account_update, "Update social accounts"],
+  [permissions.account_delete, "Delete social accounts"],
+  [permissions.post_read, "Read logged posts"],
+  [permissions.post_create, "Log a new post"],
+  [permissions.post_update, "Update a logged post"],
+  [permissions.post_delete, "Delete a logged post"],
+  [permissions.metric_read, "Read metric snapshots"],
+  [permissions.metric_create, "Record a metric snapshot"],
 ].map(([name, description]) => ({ name, description }));
 
 export const system_roles = {
   admin: "admin",
   user: "user",
+  manager: "manager",
 };

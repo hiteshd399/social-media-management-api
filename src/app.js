@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { account_router } from "./routes/account_routes.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -117,6 +118,7 @@ app.use(
   admin_router,
 );
 app.use("/api/users", user_router);
+app.use("/api/accounts", account_router);
 app.use("/api/uploads", upload_router);
 
 app.use("/bff/auth/login", auth_limiter);
